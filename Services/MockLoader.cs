@@ -6,7 +6,6 @@ namespace AtelierCSharp.Services
 {
     public static class MockLoader
     {
-        /// Convertit un texte JSON en objets C#.
         public static RoomResponse Parse(string json)
         {
             return JsonConvert.DeserializeObject<RoomResponse>(json);

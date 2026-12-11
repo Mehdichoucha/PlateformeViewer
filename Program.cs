@@ -1,32 +1,47 @@
 ﻿using System;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using AtelierCSharp.Models;
 using AtelierCSharp.Services;
-using Newtonsoft.Json;
 
 namespace AtelierCSharp
 {
-    // Partie spécifique à la console : à remplacer par un MonoBehaviour dans Unity
+    // A remplacer par un MonoBehaviour dans Unity
     public static class Program
     {
-        public static void Main()
+        // À remplir quand l'API sera disponible
+        private const string ApiUrl = "";
+
+        public static async Task Main()
         {
             Console.OutputEncoding = Encoding.UTF8;
 
-            string path = Path.Combine(AppContext.BaseDirectory, "Data", "mock.json");
+            string mockPath = Path.Combine(AppContext.BaseDirectory, "Data", "mock.json");
 
-            RoomResponse data;
+            var service = new RoomService(
+                new ApiRoomDataSource(ApiUrl),
+                new MockRoomDataSource(mockPath));
+            service.Log = Console.WriteLine;
+
             try
             {
-                data = MockLoader.LoadFromFile(path);
+                await service.LoadAsync();
             }
-            catch (Exception e) when (e is FileNotFoundException || e is JsonException)
+            catch (Exception e)
             {
-                Console.WriteLine("Erreur de lecture du mock : " + e.Message);
+                Console.WriteLine("Impossible de charger les données : " + e.Message);
                 return;
             }
 
+            Console.WriteLine($"Source des données : {service.Source} (chargées à {service.LoadedAt:HH:mm:ss})");
+            Console.WriteLine();
+
+            PrintRoom(service.Data);
+        }
+
+        private static void PrintRoom(RoomResponse data)
+        {
             Room room = data.Room;
 
             Console.WriteLine($"=== {room.Name} ({room.Code}) ===");
